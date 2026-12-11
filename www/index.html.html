@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Training & Nutrition Plan</title>
+<meta name="claude:search" content="Personal home workout and nutrition planner with editable Push/Pull/Legs exercises by weekday, a daily water counter and timed water reminders. Dark mobile fitness app, similar to a gym log.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d0b1f; color: #f0f0f0; min-height: 100vh; }
+.header { padding: 1.25rem 1.25rem 0.75rem; border-bottom: 1px solid #2c2656; }
+.header h1 { font-size: 18px; font-weight: 600; color: #fff; }
+.header p { font-size: 12px; color: #666; margin-top: 4px; }
+.nav { display: flex; border-bottom: 1px solid #2c2656; background: #0d0b1f; position: sticky; top: 0; z-index: 10; }
+.nav-btn { flex: 1; padding: 11px 4px; font-size: 11px; font-weight: 600; text-align: center; cursor: pointer; color: #555; border-bottom: 2px solid transparent; background: none; border-top: none; border-left: none; border-right: none; transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.3px; }
+.nav-btn.active { color: #f472b6; border-bottom-color: #f472b6; }
+.section { display: none; padding: 1rem 1.25rem 3rem; }
+.section.active { display: block; }
+.section-label { font-size: 10px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; margin-top: 4px; }
+
+/* DAY GRID */
+.day-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+.day-card { background: #1a1635; border: 1px solid #2c2656; border-radius: 12px; padding: 12px; cursor: pointer; transition: all 0.2s; }
+.day-card:active { transform: scale(0.97); }
+.day-card.rest { opacity: 0.4; cursor: default; }
+.day-name { font-size: 10px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.6px; }
+.day-focus { font-size: 13px; font-weight: 500; color: #e0e0e0; margin-top: 4px; line-height: 1.3; }
+.badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-top: 7px; }
+.b-push { background: #1a2a3a; color: #5ab4ff; }
+.b-pull { background: #2a1a3a; color: #b48eff; }
+.b-legs { background: #1a2e1a; color: #6dcc6d; }
+.b-cardio { background: #2e1f0a; color: #ffaa44; }
+.b-rest { background: #221d45; color: #444; }
+
+/* PANEL */
+.panel { background: #1a1635; border: 1px solid #2c2656; border-radius: 12px; overflow: hidden; margin-bottom: 1rem; display: none; }
+.panel.show { display: block; }
+.panel-head { padding: 12px 14px; border-bottom: 1px solid #2c2656; display: flex; justify-content: space-between; align-items: center; }
+.panel-title { font-size: 14px; font-weight: 600; color: #fff; }
+.panel-sub { font-size: 11px; color: #555; margin-top: 2px; }
+.close-btn { font-size: 22px; color: #555; cursor: pointer; background: none; border: none; padding: 0 4px; }
+
+/* EXERCISE CARDS */
+.ex-card { border-bottom: 1px solid #221d45; }
+.ex-card:last-child { border-bottom: none; }
+.ex-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+.ex-num { font-size: 11px; color: #444; min-width: 20px; font-weight: 700; }
+.ex-info { flex: 1; }
+.ex-name { font-size: 13px; color: #e0e0e0; font-weight: 500; line-height: 1.3; }
+.ex-meta { font-size: 11px; color: #555; margin-top: 3px; }
+.ex-weight { font-size: 11px; color: #f472b6; margin-top: 2px; font-weight: 600; }
+.ex-arrow { font-size: 14px; color: #333; transition: transform 0.2s; flex-shrink: 0; }
+.ex-arrow.open { transform: rotate(180deg); color: #f472b6; }
+
+/* EXERCISE DETAIL */
+.ex-detail { display: none; padding: 0 14px 14px; }
+.ex-detail.show { display: block; }
+.steps-box { background: #120f2b; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.steps-title { font-size: 10px; font-weight: 700; color: #f472b6; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.step-row { display: flex; gap: 8px; margin-bottom: 6px; align-items: flex-start; }
+.step-row:last-child { margin-bottom: 0; }
+.step-dot { width: 18px; height: 18px; background: #f472b6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #000; flex-shrink: 0; margin-top: 1px; }
+.step-text { font-size: 12px; color: #aaa; line-height: 1.5; }
+.tip-box-inline { background: #0a1f14; border-left: 3px solid #f472b6; border-radius: 0 8px 8px 0; padding: 8px 10px; font-size: 11px; color: #777; line-height: 1.5; margin-bottom: 10px; }
+.yt-link { display: flex; align-items: center; justify-content: center; gap: 6px; background: #ff0000; color: #fff; text-decoration: none; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+
+/* RULES */
+.rule-card { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #221d45; }
+.rule-card:last-child { border-bottom: none; }
+.rule-num { width: 24px; height: 24px; background: #f472b6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #000; flex-shrink: 0; margin-top: 1px; }
+.rule-title { font-size: 13px; color: #e0e0e0; font-weight: 500; }
+.rule-sub { font-size: 12px; color: #555; margin-top: 3px; line-height: 1.4; }
+.routine-card { background: #1a1635; border: 1px solid #2c2656; border-radius: 10px; padding: 11px 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: center; }
+.routine-time { font-size: 11px; color: #f472b6; font-weight: 700; min-width: 70px; }
+.routine-text { font-size: 13px; color: #ccc; line-height: 1.4; }
+
+/* DIET */
+.macro-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+.macro-card { flex: 1; background: #1a1635; border: 1px solid #2c2656; border-radius: 12px; padding: 12px; text-align: center; }
+.macro-val { font-size: 20px; font-weight: 700; color: #f472b6; }
+.macro-label { font-size: 10px; color: #555; margin-top: 3px; text-transform: uppercase; }
+.meal-card { background: #1a1635; border: 1px solid #2c2656; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+.meal-time { font-size: 10px; color: #f472b6; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.meal-food { font-size: 13px; color: #e0e0e0; margin-top: 4px; line-height: 1.4; }
+.meal-p { font-size: 11px; color: #555; margin-top: 3px; }
+.creatine-box { background: #0a2a1a; border: 1px solid #1a4a2a; border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+.creatine-title { font-size: 12px; font-weight: 700; color: #f472b6; text-transform: uppercase; }
+.creatine-text { font-size: 13px; color: #aaa; margin-top: 4px; line-height: 1.5; }
+
+/* MILESTONES */
+.ms-row { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #221d45; align-items: flex-start; }
+.ms-row:last-child { border-bottom: none; }
+.ms-badge { font-size: 10px; font-weight: 700; color: #000; background: #f472b6; padding: 4px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+.ms-text { font-size: 13px; color: #aaa; line-height: 1.5; }
+
+.tip-global { background: #221d45; border-radius: 10px; padding: 10px 14px; font-size: 12px; color: #666; margin-top: 0.75rem; line-height: 1.5; border-left: 2px solid #f472b6; }
+
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+.nav{top:env(safe-area-inset-top,0px)}
+.nav-btn{font-size:10px;padding:11px 2px}
+.btn{background:#f472b6;color:#000;border:none;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.btn.ghost{background:#2a2358;color:#aaa}
+.btn.sm{padding:5px 10px;font-size:11px}
+.pad{padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap}
+.ed{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ed-top{display:flex;justify-content:space-between;align-items:center}
+.ed label,.wset label{display:flex;flex-direction:column;gap:4px;font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+input,textarea{background:#120f2b;border:1px solid #2a2a2a;border-radius:8px;color:#eee;padding:8px 10px;font-size:13px;font-family:inherit;width:100%}
+input:focus,textarea:focus{outline:none;border-color:#f472b6}
+.row3{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+.edit-btn{background:#2a2358;color:#f472b6;border:none;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;margin-right:6px}
+.big{font-size:34px;font-weight:700;color:#f472b6;text-align:center}
+.big small{font-size:14px;color:#555;font-weight:500}
+.bar{height:10px;background:#221d45;border-radius:10px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:#5ab4ff;width:0;transition:width .3s}
+.wbtns{display:flex;gap:8px;margin:12px 0}.wbtns .btn{flex:1}
+.wcard{background:#1a1635;border:1px solid #2c2656;border-radius:12px;padding:14px;margin-bottom:1rem}
+.wset{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.remrow{display:flex;gap:8px;align-items:center;background:#1a1635;border:1px solid #2c2656;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.remrow .t{color:#f472b6;font-weight:700;font-size:14px;min-width:54px}
+.remrow .l{flex:1;font-size:13px;color:#ccc}
+.remrow input[type=checkbox]{width:20px;height:20px;accent-color:#f472b6}
+.x{background:none;border:none;color:#666;font-size:20px;cursor:pointer}
+.note{font-size:11px;color:#666;line-height:1.5;margin:8px 0}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#f472b6;color:#000;font-weight:700;font-size:13px;padding:12px 14px;border-radius:12px;display:none;z-index:50}
+
+.header{background:linear-gradient(135deg,#4c1d95,#7c3aed 50%,#db2777);border-bottom:none;padding-bottom:1rem}
+.header h1{font-size:22px;letter-spacing:.3px}.header p{color:#f3e8ff}
+.nav{background:#120f2b}
+.nav-btn{font-size:11px}.nav-btn.active{color:#fff;border-bottom:3px solid #f472b6}
+.day-card{background:linear-gradient(145deg,#2a2160,#1a1635);border-color:#3b3180}
+.day-name{color:#fff}
+.b-push{background:#0e3a5c;color:#7dd3fc}.b-pull{background:#4c1d95;color:#d8b4fe}.b-legs{background:#14532d;color:#86efac}.b-cardio{background:#7c2d12;color:#fdba74}
+.btn{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}
+.btn.ghost{background:#2a2358;color:#c4b5fd}
+.edit-btn{background:#2a2358;color:#f9a8d4}
+.big,.remrow .t{color:#22d3ee}
+.bar i{background:linear-gradient(90deg,#22d3ee,#8b5cf6)}
+.wcard,.remrow{background:linear-gradient(145deg,#231d4d,#1a1635);border-color:#3b3180}
+#toast{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}
+.sec-card{background:linear-gradient(145deg,#231d4d,#1a1635);border:1px solid #3b3180;border-radius:14px;padding:14px;margin-bottom:12px}
+.sec-card h3{font-size:15px;color:#f9a8d4;margin-bottom:6px}
+.sec-body{font-size:13px;color:#ddd;line-height:1.6;white-space:pre-wrap}
+.sec-act{display:flex;gap:8px;margin-top:10px}
+.sec-card input,.sec-card textarea{margin-bottom:8px}
+.remrow .rt{width:112px;flex:none;color:#22d3ee;font-weight:700}
+.remrow .rl{flex:1;min-width:0}
+.day-card.rest{opacity:.8;cursor:pointer}
+select{background:#120f2b;border:1px solid #2c2656;border-radius:8px;color:#eee;padding:8px 10px;font-size:13px;font-family:inherit;width:100%}
+@keyframes fi{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.section.active{animation:fi .25s ease}
+</style>
+</head>
+<body>
+<div class="header"><h1>INDRAJEET</h1><p>WIN YOURSELF</p></div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('tab-0',this)">&#128170; Exercise</button>
+  <button class="nav-btn" onclick="switchTab('tab-w',this)">&#128167; Water</button>
+  <button class="nav-btn" onclick="switchTab('tab-c',this)">&#10024; My Sections</button>
+</div>
+
+<div class="section active" id="tab-0">
+  <div class="section-label">Exercise &mdash; pick a day, tap Edit to customize</div>
+  <div class="day-grid" id="grid"></div>
+  <div class="panel" id="day-panel">
+    <div class="panel-head">
+      <div><div class="panel-title" id="panel-title"></div><div class="panel-sub" id="panel-sub"></div></div>
+      <div><button class="edit-btn" id="edit-btn" onclick="toggleEdit()">Edit</button><button class="close-btn" onclick="closePanel()">&times;</button></div>
+    </div>
+    <div id="ex-list"></div>
+  </div>
+</div>
+
+<div class="section" id="tab-w">
+  <div class="section-label">Today</div>
+  <div class="wcard">
+    <div class="big"><span id="w-ml">0</span> <small>/ <span id="w-goal">3000</span> ml</small></div>
+    <div class="bar"><i id="w-bar"></i></div>
+    <div class="note" id="w-glasses"></div>
+    <div class="wbtns"><button class="btn ghost" onclick="addWater(-1)">&minus; Glass</button><button class="btn" onclick="addWater(1)">+ Glass</button></div>
+    <div class="wset">
+      <label>Daily goal (ml)<input type="number" id="s-goal" onchange="setW()"></label>
+      <label>Glass size (ml)<input type="number" id="s-glass" onchange="setW()"></label>
+    </div>
+  </div>
+
+  <div class="section-label">Reminders &mdash; tap a time or name to change it</div>
+  <div id="rem-list"></div>
+  <div class="wcard">
+    <div class="wset" style="margin-top:0">
+      <label>Time<input type="time" id="r-time" value="09:00"></label>
+      <label>Label<input id="r-label" placeholder="Drink water"></label>
+    </div>
+    <div class="pad" style="padding:10px 0 0"><button class="btn" onclick="addRem()">Add reminder</button></div>
+  </div>
+  <div class="wcard">
+    <div class="section-label" style="margin-top:0">Auto-fill</div>
+    <div class="row3" style="grid-template-columns:1fr 1fr 1fr">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:10px;color:#666;font-weight:700">EVERY (HRS)<input type="number" id="g-n" value="2" min="1"></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:10px;color:#666;font-weight:700">FROM<input type="time" id="g-from" value="07:00"></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:10px;color:#666;font-weight:700">TO<input type="time" id="g-to" value="21:00"></label>
+    </div>
+    <div class="pad" style="padding:10px 0 0"><button class="btn ghost" onclick="genRem()">Generate</button><button class="btn ghost" onclick="askPerm()">Allow notifications</button><button class="btn ghost" onclick="testNotif()">Test</button></div>
+  </div>
+  <div class="note" id="perm"></div>
+  <div class="note" id="nstat"></div>
+  <div class="tip-global">In this web version reminders fire only while the app is open. In the Android APK version they will ring in the background too.</div>
+</div>
+
+<div class="section" id="tab-c">
+  <div class="section-label">My Sections</div>
+  <div id="cs-list"></div>
+  <div class="pad" style="padding:0"><button class="btn" onclick="addSec()">+ Add section</button></div>
+  <div class="note">Add anything here: diet, rules, goals, notes. Each section can be edited or deleted.</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const DEFAULT_DAYS = [
+  { title: "Monday — Push", sub: "Chest, Shoulders, Triceps • 7:30-8:30 AM",
+    exercises: [
+      { name: "Push-ups (Kneeling → Standard)", sets: "4 x 10-12", rest: "90s", weight: "Bodyweight", yt: "push up proper form beginner",
+        steps: ["Place hands slightly wider than shoulder-width", "Lower until the chest touches the floor", "Hold for 1 second at the bottom", "Press up until the arms are fully extended", "Keep the body in a straight line — do not let the hips rise or sag"], tip: "Begin with kneeling push-ups. Progress to standard once 15 repetitions feel easy." },
+      { name: "Incline Push-ups", sets: "3 x 12", rest: "60s", weight: "Bodyweight", yt: "incline push up upper chest form",
+        steps: ["Place hands on an elevated surface such as a bed or table", "Keep the body in a straight line", "Lower until the chest touches the surface", "Press back up", "Focus on engaging the upper chest"], tip: "The higher the incline, the greater the emphasis on the upper chest." },
+      { name: "Dumbbell Shoulder Press", sets: "4 x 12", rest: "90s", weight: "5kg → 7.5kg", yt: "dumbbell shoulder press seated form beginner",
+        steps: ["Sit with the back straight", "Hold dumbbells at ear level with elbows at 90 degrees", "Press straight overhead", "Stop just short of locking out the elbows", "Lower slowly under control"], tip: "Perform seated to protect the lower back." },
+      { name: "Lateral Raises", sets: "4 x 15", rest: "45s", weight: "2.5kg → 5kg", yt: "lateral raises proper form shoulders",
+        steps: ["Stand with dumbbells at your sides", "Keep a slight bend in the elbows", "Raise the arms out to the sides up to shoulder level", "Hold for 1 second at the top", "Lower slowly"], tip: "Use a light weight. Compromised form reduces effectiveness." },
+      { name: "Tricep Dips on Chair", sets: "3 x 12", rest: "60s", weight: "Bodyweight", yt: "tricep dips chair home form",
+        steps: ["Place hands on the edge of a chair", "Extend the legs straight out", "Lower until the elbows reach 90 degrees", "Press back up", "Keep the elbows pointing straight back"], tip: "Use a sturdy chair. Avoid lightweight plastic chairs." },
+      { name: "Diamond Push-ups", sets: "3 x 10", rest: "60s", weight: "Bodyweight", yt: "diamond push ups triceps form",
+        steps: ["Form a diamond shape with the hands beneath the chest", "Assume a standard push-up position", "Lower until the chest touches the hands", "Keep the elbows close to the body", "Press back up"], tip: "If this is too difficult, perform the exercise from the knees first." }
+    ]
+  },
+  { title: "Tuesday — Pull", sub: "Back, Biceps, Traps • 7:30-8:30 AM",
+    exercises: [
+      { name: "Inverted Rows (Under a Table)", sets: "4 x 10-12", rest: "90s", weight: "Bodyweight", yt: "inverted rows home table beginners",
+        steps: ["Lie face-up beneath a sturdy table", "Grip the table edge at shoulder-width", "Keep the body in a straight line", "Pull the chest up to the table", "Lower slowly"], tip: "Start with the knees bent. Straighten the legs as the exercise becomes easier." },
+      { name: "Towel Rows (Door Anchor)", sets: "3 x 12", rest: "90s", weight: "Bodyweight", yt: "towel rows door home back exercise",
+        steps: ["Secure a towel around a door handle", "Hold both ends and lean back", "Keep the heels on the floor and the body straight", "Pull the chest toward the door", "Return slowly"], tip: "Ensure the door and handle are secure. Test before use." },
+      { name: "Dumbbell Rows", sets: "4 x 12 each", rest: "90s", weight: "5kg → 7.5kg", yt: "dumbbell row back form",
+        steps: ["Place one hand and one knee on the bed", "Hold a dumbbell in the other hand", "Keep the back flat and parallel to the floor", "Pull the elbow back", "Squeeze the shoulder blade", "Lower slowly"], tip: "Do not rotate the torso. Only the arm should move." },
+      { name: "Dumbbell Curls", sets: "4 x 12", rest: "45s", weight: "2.5kg → 5kg", yt: "dumbbell bicep curl form",
+        steps: ["Stand with dumbbells at your sides", "Keep the elbows fixed beside the body", "Curl the weights upward", "Squeeze at the top", "Lower over 2-3 seconds"], tip: "Avoid swinging the elbows. Momentum reduces bicep activation." },
+      { name: "Hammer Curls", sets: "3 x 12", rest: "45s", weight: "2.5kg → 5kg", yt: "hammer curl forearm bicep form",
+        steps: ["Hold the dumbbells with palms facing each other", "Keep the elbows beside the body", "Curl upward", "Squeeze at the top", "Lower slowly"], tip: "Targets the forearms and brachialis, adding thickness to the arms." },
+      { name: "Dumbbell Shrugs", sets: "3 x 15", rest: "45s", weight: "7.5kg → 10kg", yt: "dumbbell shrugs trap form",
+        steps: ["Hold a dumbbell in each hand", "Lift the shoulders straight up", "Hold for 1 second at the top", "Lower slowly", "Do not roll the neck"], tip: "Strengthens the traps and improves neck and posture." }
+    ]
+  },
+  { title: "Wednesday — Legs & Core", sub: "Quads, Hamstrings, Abs • 7:30-8:30 AM",
+    exercises: [
+      { name: "Bodyweight Squats", sets: "3 x 15", rest: "90s", weight: "Bodyweight", yt: "squat form beginner home",
+        steps: ["Stand with feet slightly wider than shoulder-width", "Turn the toes out slightly", "Lower until the thighs are parallel to the floor", "Keep the chest up and avoid leaning forward", "Keep weight in the heels", "Drive back up"], tip: "Keep the knees tracking over the toes. Do not let them cave inward." },
+      { name: "Dumbbell Lunges", sets: "3 x 10 each", rest: "90s", weight: "2.5kg → 5kg", yt: "dumbbell lunges form",
+        steps: ["Hold a dumbbell in each hand", "Take a long step forward", "Lower until the rear knee is just above the floor", "Push back through the front foot", "Repeat on the other leg"], tip: "Keep the torso upright. Do not lean forward." },
+      { name: "Romanian Deadlift (RDL)", sets: "3 x 10", rest: "90s", weight: "7.5kg → 10kg", yt: "romanian deadlift dumbbell form",
+        steps: ["Hold the dumbbells in front of the thighs", "Keep a slight bend in the knees", "Push the hips back and hinge forward", "Feel the stretch in the hamstrings", "Drive the hips forward to stand"], tip: "Keep the back straight. The stretch should be felt in the hamstrings." },
+      { name: "Calf Raises", sets: "3 x 20", rest: "45s", weight: "Bodyweight", yt: "calf raises home",
+        steps: ["Stand upright", "Rise onto the toes", "Hold for 1 second at the top", "Lower slowly"], tip: "Perform slowly. Fast repetitions reduce calf engagement." },
+      { name: "Plank", sets: "3 x 45s", rest: "45s", weight: "Bodyweight", yt: "perfect plank form core",
+        steps: ["Rest the forearms on the floor", "Keep the body in a straight line", "Brace the core", "Breathe steadily", "Do not let the hips rise or sag"], tip: "If 45 seconds is too long, start at 20 seconds and add 5 seconds each week." },
+      { name: "Leg Raises", sets: "3 x 12", rest: "45s", weight: "Bodyweight", yt: "lying leg raises abs form",
+        steps: ["Lie flat on your back", "Raise the straight legs to 90 degrees", "Hold for 1 second", "Lower slowly without touching the floor"], tip: "Highly effective for the lower abs. Move slowly." },
+      { name: "Bicycle Crunches", sets: "3 x 15 each", rest: "45s", weight: "Bodyweight", yt: "bicycle crunches abs obliques form",
+        steps: ["Lie on your back with hands behind the head", "Bring one knee toward the chest", "Touch the opposite elbow to that knee", "Alternate sides", "Do not pull on the neck"], tip: "A slow tempo is more effective than a fast one." }
+    ]
+  },
+  { title: "Thursday — Push (Shoulder Focus)", sub: "Shoulders, Upper Chest, Triceps • 7:30-8:30 AM",
+    exercises: [
+      { name: "Pike Push-ups", sets: "4 x 10-12", rest: "90s", weight: "Bodyweight", yt: "pike push up shoulders form",
+        steps: ["Start in a downward-dog position with the hips high", "Place hands at shoulder-width", "Lower the head toward the floor", "Press back up", "Elevate the feet to increase difficulty"], tip: "One of the most effective bodyweight exercises for the shoulders." },
+      { name: "Lateral Raises — Drop Set", sets: "4 x 15+10", rest: "45s", weight: "5kg → drop 2.5kg", yt: "lateral raises drop set shoulders",
+        steps: ["Perform 15 repetitions with 5kg", "Immediately switch to 2.5kg without resting", "Perform 10 more repetitions", "This completes one set", "Expect a strong burn in the shoulders"], tip: "Drop sets are an effective method for building shoulder width." },
+      { name: "Arnold Press", sets: "4 x 10", rest: "90s", weight: "2.5kg → 5kg", yt: "arnold press form shoulders",
+        steps: ["Hold the dumbbells in front of the chin with palms facing you", "Rotate the palms outward as you press", "Finish with the arms straight overhead", "Rotate back inward as you lower", "Complete the full rotation each repetition"], tip: "The rotation engages all three heads of the shoulder." },
+      { name: "Front Raises", sets: "3 x 12", rest: "45s", weight: "2.5kg → 5kg", yt: "front raise dumbbell form",
+        steps: ["Hold the dumbbells in front of the thighs", "Raise the straight arms forward to shoulder level", "Hold for 1 second", "Lower slowly", "Keep a slight bend in the elbows"], tip: "Targets the front deltoids, which contribute to the V-taper." },
+      { name: "Tricep Kickbacks", sets: "3 x 12", rest: "45s", weight: "2.5kg → 5kg", yt: "tricep kickback dumbbell form",
+        steps: ["Lean forward with a flat back", "Raise the elbow to 90 degrees", "Extend the arm backward", "Hold for 1 second", "Return slowly"], tip: "Keep the elbow close to the body. Only the forearm should move." }
+    ]
+  },
+  { title: "Friday — Pull (Back Width)", sub: "Back, V-Taper, Biceps • 7:30-8:30 AM",
+    exercises: [
+      { name: "Wide Towel Rows", sets: "4 x 12", rest: "90s", weight: "Bodyweight", yt: "wide towel rows back width home",
+        steps: ["Secure a towel to the door", "Take a wide grip", "Lean back", "Pull with the elbows flared wide", "Bring the chest toward the door"], tip: "A wide grip emphasizes the lats, which is essential for the V-taper." },
+      { name: "Dumbbell Pullover", sets: "4 x 12", rest: "90s", weight: "7.5kg → 10kg", yt: "dumbbell pullover lats form",
+        steps: ["Lie across a bed with the upper back supported", "Hold one dumbbell with both hands above the chest", "Lower it slowly behind the head", "Feel the stretch in the lats", "Pull it back up"], tip: "One of the best lat exercises and key to building the V-taper." },
+      { name: "Concentration Curls", sets: "3 x 12", rest: "45s", weight: "2.5kg → 5kg", yt: "concentration curl bicep peak",
+        steps: ["Sit with the elbow braced against the inner thigh", "Curl the weight upward", "Squeeze hard at the top", "Lower to full extension", "Complete all repetitions on one arm, then switch"], tip: "Excellent for bicep peak. Perform slowly." },
+      { name: "Superman Hold", sets: "3 x 15", rest: "45s", weight: "Bodyweight", yt: "superman exercise lower back",
+        steps: ["Lie face-down", "Extend the arms forward", "Lift the arms and legs together", "Hold for 2-3 seconds", "Lower slowly"], tip: "Important for lower back strength and posture." },
+      { name: "Reverse Snow Angels", sets: "3 x 15", rest: "45s", weight: "Bodyweight", yt: "reverse snow angels upper back exercise",
+        steps: ["Lie face-down", "Place arms at your sides with palms down", "Sweep the arms in an arc overhead", "Bring the hands together above the head", "Return to the start"], tip: "Targets the upper back and helps correct rounded shoulders." }
+    ]
+  },
+  { title: "Saturday — Core & Cardio", sub: "Abs, Obliques, Stamina • 7:30-8:30 AM",
+    exercises: [
+      { name: "Skipping Rope", sets: "3 x 3 min", rest: "90s", weight: "Rope", yt: "skipping rope technique beginners",
+        steps: ["Hold the rope handles at your sides", "Keep a slight bend in the knees", "Turn the rope with the wrists", "Land on the balls of the feet", "Find a steady rhythm"], tip: "Start slowly. Increase speed once the rhythm is established." },
+      { name: "Plank — One Leg Raised", sets: "3 x 45s each", rest: "45s", weight: "Bodyweight", yt: "plank one leg raised core stability",
+        steps: ["Assume a standard plank position", "Lift one leg", "Brace the core harder", "Keep the hips level", "Hold for 45s, then switch legs"], tip: "More demanding than a standard plank and improves core stability." },
+      { name: "V-Ups", sets: "3 x 15", rest: "45s", weight: "Bodyweight", yt: "v ups abs exercise form",
+        steps: ["Lie flat with the arms extended overhead", "Raise the arms and legs together", "Reach the hands toward the feet", "Form a V shape", "Lower both slowly together"], tip: "A demanding exercise. Begin with bent-knee V-ups if needed." },
+      { name: "Russian Twists", sets: "3 x 20", rest: "45s", weight: "Bodyweight → 2.5kg", yt: "russian twists obliques form",
+        steps: ["Sit and lean back slightly", "Lift the feet off the floor", "Twist from side to side", "Count one repetition per side", "Keep the core tight"], tip: "Targets the obliques and helps define the waist." },
+      { name: "Mountain Climbers", sets: "3 x 30s", rest: "45s", weight: "Bodyweight", yt: "mountain climbers core cardio",
+        steps: ["Start in a push-up position", "Drive one knee quickly toward the chest", "Alternate legs", "Maintain a running motion", "Keep a fast pace"], tip: "Combines core work and cardio, making it highly effective." },
+      { name: "Stomach Vacuum", sets: "3 x 30s", rest: "30s", weight: "Bodyweight", yt: "stomach vacuum waist exercise",
+        steps: ["Stand or sit upright", "Take a deep breath in", "Exhale fully", "Pull the stomach inward as far as possible", "Hold for 30s while breathing shallowly"], tip: "Helps train the deep abdominal muscles for a tighter waist. Practice daily." }
+    ]
+  }
+];
+const DAYMETA=[["Monday","Push — Chest & Shoulders","push","Push"],["Tuesday","Pull — Back & Biceps","pull","Pull"],["Wednesday","Legs & Core","legs","Legs"],["Thursday","Push — Shoulder Focus","push","Push"],["Friday","Pull — Back Width","pull","Pull"],["Saturday","Core & Cardio","cardio","Cardio"],["Sunday","Rest & Recovery","rest","Rest"]];
+function norm(arr){for(let i=0;i<7;i++){const m=DAYMETA[i];const d=arr[i]||(arr[i]={title:'',sub:'Stretching, walk, recovery',exercises:[]});if(d.name===undefined){d.name=m[0];d.focus=m[1];d.type=m[2];d.badge=m[3]}}return arr}
+norm(DEFAULT_DAYS);
+const LS={days:'wk_days_v1',water:'wk_water_v1',rem:'wk_rem_v1'};
+const $=id=>document.getElementById(id), p=n=>String(n).padStart(2,'0');
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+let LN=null;if(NATIVE){try{LN=(Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications)||Capacitor.registerPlugin('LocalNotifications')}catch(e){}}
+const CH={id:'water',name:'Water reminders',description:'Daily water reminders',importance:4,visibility:1,vibration:true};
+let syncT;
+function syncNative(){if(!LN)return;clearTimeout(syncT);syncT=setTimeout(async()=>{const s=$('nstat');try{
+ try{await LN.createChannel(CH)}catch(e){}
+ const pend=await LN.getPending();
+ const old=pend.notifications.filter(n=>n.id!==999).map(n=>({id:n.id}));
+ if(old.length)await LN.cancel({notifications:old});
+ const list=R.filter(r=>r.on).map((r,i)=>{const hm=r.time.split(':').map(Number);return{id:1000+i,title:'Water time',body:r.label||'Drink water',channelId:'water',smallIcon:'ic_stat_water',schedule:{on:{hour:hm[0],minute:hm[1]},allowWhileIdle:true}}});
+ if(list.length)await LN.schedule({notifications:list});
+ const p2=await LN.getPending();
+ if(s)s.textContent='Scheduled on phone: '+p2.notifications.filter(n=>n.id!==999).length+' reminder(s)';
+}catch(e){if(s)s.textContent='Reminder error: '+(e&&e.message||e)}},400)}
+function load(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==='wk_rem_v1')syncNative()}
+function today(){const d=new Date();return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',5000)}
+
+/* ---------- EXERCISE ---------- */
+let days=norm(load(LS.days,null)||clone(DEFAULT_DAYS)), cur=0, editing=false;
+function renderGrid(){$('grid').innerHTML=days.map((d,i)=>`<div class="day-card${d.type==='rest'?' rest':''}" onclick="showDay(${i})"><div class="day-name">${esc(d.name)}</div><div class="day-focus">${esc(d.focus)}</div><span class="badge b-${d.type}">${esc(d.badge)}</span></div>`).join('')}
+function refreshHead(){const d=days[cur];$('panel-title').textContent=d.name+(d.focus?' — '+d.focus:'');$('panel-sub').textContent=d.sub}
+function updM(f,v){days[cur][f]=v;save(LS.days,days);renderGrid();refreshHead()}
+function metaEd(){const d=days[cur],cn={push:'Blue',pull:'Purple',legs:'Green',cardio:'Orange',rest:'Grey'};return `<div class="ex-card"><div class="ed"><label>Day name<input value="${esc(d.name)}" oninput="updM('name',this.value)"></label><label>Focus / muscle target<input value="${esc(d.focus)}" oninput="updM('focus',this.value)"></label><label>Muscles and time<input value="${esc(d.sub)}" oninput="updM('sub',this.value)"></label><div class="row3" style="grid-template-columns:1fr 1fr"><label>Badge text<input value="${esc(d.badge)}" oninput="updM('badge',this.value)"></label><label>Badge colour<select onchange="updM('type',this.value)">${Object.keys(cn).map(x=>`<option value="${x}"${d.type===x?' selected':''}>${cn[x]}</option>`).join('')}</select></label></div></div></div>`}
+renderGrid();
+
+function showDay(i){cur=i;editing=false;$('edit-btn').textContent='Edit';const d=days[i];
+  refreshHead();renderList();
+  const pn=$('day-panel');pn.classList.add('show');setTimeout(()=>pn.scrollIntoView({behavior:'smooth',block:'start'}),50)}
+function closePanel(){$('day-panel').classList.remove('show')}
+function toggleEdit(){editing=!editing;$('edit-btn').textContent=editing?'Done':'Edit';renderList()}
+function viewCard(e,i){return `<div class="ex-card"><div class="ex-header" onclick="toggleEx(${i})"><span class="ex-num">${i+1}</span><div class="ex-info"><div class="ex-name">${esc(e.name)}</div><div class="ex-meta">${esc(e.sets)} &bull; Rest ${esc(e.rest)}</div><div class="ex-weight">Load: ${esc(e.weight)}</div></div><span class="ex-arrow" id="arr-${i}">&#9660;</span></div>
+<div class="ex-detail" id="det-${i}">${e.steps.length?`<div class="steps-box"><div class="steps-title">Execution</div>${e.steps.map((s,k)=>`<div class="step-row"><span class="step-dot">${k+1}</span><span class="step-text">${esc(s)}</span></div>`).join('')}</div>`:''}
+${e.tip?`<div class="tip-box-inline">Note: ${esc(e.tip)}</div>`:''}
+<a class="yt-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.yt||e.name)}" target="_blank">&#9654; Watch tutorial on YouTube</a></div></div>`}
+function editCard(e,i){return `<div class="ex-card"><div class="ed"><div class="ed-top"><span class="ex-num">${i+1}</span><button class="btn ghost sm" onclick="delEx(${i},this)">Delete</button></div>
+<label>Name<input value="${esc(e.name)}" oninput="upd(${i},'name',this.value)"></label>
+<div class="row3"><label>Sets<input value="${esc(e.sets)}" oninput="upd(${i},'sets',this.value)"></label><label>Rest<input value="${esc(e.rest)}" oninput="upd(${i},'rest',this.value)"></label><label>Load<input value="${esc(e.weight)}" oninput="upd(${i},'weight',this.value)"></label></div>
+<label>Steps (one per line)<textarea rows="5" oninput="updSteps(${i},this.value)">${esc(e.steps.join('\n'))}</textarea></label>
+<label>Note<textarea rows="2" oninput="upd(${i},'tip',this.value)">${esc(e.tip)}</textarea></label>
+<label>YouTube search text<input value="${esc(e.yt)}" oninput="upd(${i},'yt',this.value)"></label></div></div>`}
+function renderList(){const ex=days[cur].exercises;
+  $('ex-list').innerHTML=(editing?metaEd():'')+ex.map((e,i)=>editing?editCard(e,i):viewCard(e,i)).join('')+(!ex.length&&!editing?'<div class="pad note">No exercises yet. Tap Edit to add some.</div>':'')+(editing?`<div class="pad"><button class="btn" onclick="addEx()">+ Add exercise</button><button class="btn ghost" onclick="resetDay(this)">Reset day</button></div>`:'')}
+function toggleEx(i){const det=$('det-'+i),arr=$('arr-'+i),o=det.classList.contains('show');
+  document.querySelectorAll('.ex-detail').forEach(d=>d.classList.remove('show'));
+  document.querySelectorAll('.ex-arrow').forEach(a=>a.classList.remove('open'));
+  if(!o){det.classList.add('show');arr.classList.add('open')}}
+function upd(i,f,v){days[cur].exercises[i][f]=v;save(LS.days,days)}
+function updSteps(i,v){days[cur].exercises[i].steps=v.split('\n').map(s=>s.trim()).filter(Boolean);save(LS.days,days)}
+function addEx(){days[cur].exercises.push({name:'New exercise',sets:'3 x 12',rest:'60s',weight:'Bodyweight',yt:'',steps:[],tip:''});save(LS.days,days);renderList()}
+function arm(btn,label,fn){if(btn.dataset.a){fn()}else{btn.dataset.a=1;btn.textContent='Tap again';setTimeout(()=>{btn.dataset.a='';btn.textContent=label},2500)}}
+function delEx(i,b){arm(b,'Delete',()=>{days[cur].exercises.splice(i,1);save(LS.days,days);renderList()})}
+function resetDay(b){arm(b,'Reset day',()=>{days[cur]=clone(DEFAULT_DAYS[cur]);save(LS.days,days);renderList()})}
+
+/* ---------- WATER ---------- */
+let W=load(LS.water,{date:'',ml:0,goal:3000,glass:250});
+let R=load(LS.rem,[["06:30","Wake up: 2 glasses"],["09:00","Drink water"],["11:30","Drink water"],["15:00","Drink water"],["17:00","Drink water"],["19:00","Drink water"]].map(a=>({time:a[0],label:a[1],on:true,last:''})));
+if(W.date!==today()){W.date=today();W.ml=0;save(LS.water,W)}
+function renderWater(){$('w-ml').textContent=W.ml;$('w-goal').textContent=W.goal;
+  $('w-bar').style.width=Math.min(100,W.ml/W.goal*100)+'%';
+  $('w-glasses').textContent=Math.round(W.ml/W.glass)+' glasses of '+W.glass+' ml today';
+  $('s-goal').value=W.goal;$('s-glass').value=W.glass;
+  R.sort((a,b)=>a.time<b.time?-1:1);
+  $('rem-list').innerHTML=R.map((r,i)=>`<div class="remrow"><input type="time" class="rt" value="${r.time}" onchange="R[${i}].time=this.value||R[${i}].time;R[${i}].last='';save(LS.rem,R);renderWater()"><input class="rl" value="${esc(r.label)}" oninput="R[${i}].label=this.value;save(LS.rem,R)"><input type="checkbox" ${r.on?'checked':''} onchange="R[${i}].on=this.checked;save(LS.rem,R)"><button class="x" onclick="delRem(${i})">&times;</button></div>`).join('')||'<div class="note">No reminders yet.</div>';
+  if(LN){LN.checkPermissions().then(r=>{$('perm').textContent='Notification permission: '+r.display}).catch(()=>{})}else{$('perm').textContent='Notification permission: '+(('Notification' in window)?Notification.permission:'not supported here')}}
+function addWater(s){W.ml=Math.max(0,W.ml+s*W.glass);save(LS.water,W);renderWater()}
+function setW(){W.goal=Math.max(500,+$('s-goal').value||3000);W.glass=Math.max(50,+$('s-glass').value||250);save(LS.water,W);renderWater()}
+function addRem(){const t=$('r-time').value;if(!t)return;R.push({time:t,label:$('r-label').value.trim()||'Drink water',on:true,last:''});$('r-label').value='';save(LS.rem,R);renderWater()}
+function delRem(i){R.splice(i,1);save(LS.rem,R);renderWater()}
+function genRem(){const n=Math.max(1,+$('g-n').value||2),f=$('g-from').value.split(':'),t=$('g-to').value.split(':');
+  let m=+f[0]*60+ +f[1];const end=+t[0]*60+ +t[1];
+  for(;m<=end;m+=n*60){const s=p(Math.floor(m/60))+':'+p(m%60);if(!R.some(r=>r.time===s))R.push({time:s,label:'Drink water',on:true,last:''})}
+  save(LS.rem,R);renderWater()}
+function askPerm(){if(LN){LN.requestPermissions().then(()=>{renderWater();syncNative()}).catch(()=>{});return}if(!('Notification' in window)){toast('Notifications not supported here');return}Notification.requestPermission().then(renderWater)}
+async function testNotif(){if(!LN){fire('Test reminder: drink water');return}
+ try{let pr=await LN.checkPermissions();if(pr.display!=='granted')pr=await LN.requestPermissions();
+ if(pr.display!=='granted'){toast('Notification is blocked. Phone Settings > Apps > INDRAJEET > Notifications > Allow');return}
+ try{await LN.createChannel(CH)}catch(e){}
+ await LN.schedule({notifications:[{id:999,title:'Water time',body:'Test reminder: drink water',channelId:'water',smallIcon:'ic_stat_water',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});
+ toast('Test notification in 5 seconds. Press Home to see it.')}catch(e){toast('Error: '+(e&&e.message||e))}}
+function fire(msg){toast('💧 '+msg);try{if('Notification' in window&&Notification.permission==='granted')new Notification('Water time',{body:msg})}catch(e){}}
+function tick(){const n=new Date(),hm=p(n.getHours())+':'+p(n.getMinutes()),t=today();
+  if(W.date!==t){W.date=t;W.ml=0;save(LS.water,W);renderWater()}
+  let hit=false;if(!LN)R.forEach(r=>{if(r.on&&r.time===hm&&r.last!==t){r.last=t;hit=true;fire(r.label)}});if(hit)save(LS.rem,R)}
+setInterval(tick,15000);document.addEventListener('visibilitychange',tick);
+
+function switchTab(id,btn){document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id))}
+renderWater();
+/* ---------- SWIPE BETWEEN TABS ---------- */
+const TABS=['tab-0','tab-w','tab-c'];
+function goTab(n){n=Math.max(0,Math.min(TABS.length-1,n));switchTab(TABS[n],document.querySelectorAll('.nav-btn')[n]);window.scrollTo(0,0)}
+let tx=0,ty=0,tOk=false;
+document.addEventListener('touchstart',e=>{const t=e.target;tOk=!(t.closest&&t.closest('input,textarea,select'));tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(!tOk)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){const ci=TABS.findIndex(id=>$(id).classList.contains('active'));goTab(ci+(dx<0?1:-1))}},{passive:true});
+if(NATIVE){document.querySelector('.tip-global').textContent='Reminders ring every day at these times, even when the app is closed.';askPerm()}
+syncNative();
+/* ---------- MY SECTIONS ---------- */
+let S=load('wk_secs_v1',[]),sedit={};
+function saveS(){save('wk_secs_v1',S)}
+function renderSecs(){$('cs-list').innerHTML=S.map((s,i)=>sedit[s.id]?
+ `<div class="sec-card"><input value="${esc(s.t)}" placeholder="Section title" oninput="S[${i}].t=this.value;saveS()"><textarea rows="6" placeholder="Write anything: one item per line" oninput="S[${i}].b=this.value;saveS()">${esc(s.b)}</textarea><div class="sec-act"><button class="btn sm" onclick="sedit[${s.id}]=0;renderSecs()">Done</button><button class="btn ghost sm" onclick="delSec(${i},this)">Delete</button></div></div>`:
+ `<div class="sec-card"><h3>${esc(s.t)||'Untitled'}</h3><div class="sec-body">${esc(s.b)||'Empty. Tap Edit to write.'}</div><div class="sec-act"><button class="btn ghost sm" onclick="sedit[${s.id}]=1;renderSecs()">Edit</button></div></div>`).join('')||'<div class="note">No sections yet. Tap Add section to create your first one.</div>'}
+function addSec(){const id=Date.now();S.push({id:id,t:'New section',b:''});sedit[id]=1;saveS();renderSecs()}
+function delSec(i,b){arm(b,'Delete',()=>{S.splice(i,1);saveS();renderSecs()})}
+renderSecs();
+</script>
+</body>
+</html>
